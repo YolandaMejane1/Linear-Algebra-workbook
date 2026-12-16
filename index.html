@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linear algebra workbook</title>
+<meta name="description" content="A friendly self-study workbook for first-year linear algebra, from vectors to eigenvalues and least squares. Each chapter explains the idea in plain language, walks through a worked example, then offers warm-up, core and stretch practice questions with hideable step-by-step answers and progress checkboxes. Playful rounded type on a graph-paper background, like a beginner's maths workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:ital,wght@0,400..800;1,400..600&family=Caveat:wght@500..700&display=swap">
+<style>
+/* Layout: a single generous reading column on graph paper; chapters are spreads separated by big air, callouts sit like sticky notes. */
+:root{
+  --paper:#F6F9FD; --grid:rgba(29,43,79,.055); --card:#FFFFFF; --ink:#1D2B4F; --ink-soft:#52607E;
+  --line:#DCE4F0; --coral:#E8553F; --coral-soft:#FFE9E4; --teal:#0E8F85; --teal-soft:#DDF4F1;
+  --grape:#5F4FD6; --grape-soft:#ECE9FF; --marker:#FFE27A; --slate-soft:#EEF2F8;
+  --f-display:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --f-hand:"Caveat","Comic Sans MS","Bradley Hand",cursive;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#111827; --grid:rgba(255,255,255,.035); --card:#1A2337; --ink:#E9EEF8; --ink-soft:#A8B4CB;
+  --line:#2B3754; --coral:#FF8370; --coral-soft:#3A2128; --teal:#45CDBF; --teal-soft:#15322F;
+  --grape:#A397FF; --grape-soft:#262245; --marker:rgba(255,214,90,.32); --slate-soft:#212B42; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#111827; --grid:rgba(255,255,255,.035); --card:#1A2337; --ink:#E9EEF8; --ink-soft:#A8B4CB;
+  --line:#2B3754; --coral:#FF8370; --coral-soft:#3A2128; --teal:#45CDBF; --teal-soft:#15322F;
+  --grape:#A397FF; --grape-soft:#262245; --marker:rgba(255,214,90,.32); --slate-soft:#212B42; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px;
+  color:var(--ink); font-family:var(--f-body); font-size:1.075rem; line-height:1.75;
+}
+.wrap{max-width:780px; margin:0 auto; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); padding-block:3rem 6rem}
+h1,h2,h3,h4{font-family:var(--f-display); line-height:1.2; text-wrap:balance; margin:0}
+p{margin:0}
+.flow>*+*{margin-top:1.15rem}
+mark,.hl{background:linear-gradient(transparent 55%,var(--marker) 55%); color:inherit; padding:0 .1em}
+b.v{font-weight:800}
+.math{font-variant-numeric:tabular-nums; white-space:nowrap}
+a{color:var(--grape)}
+:focus-visible{outline:3px solid var(--grape); outline-offset:3px; border-radius:6px}
+
+/* Cover */
+.cover{display:grid; gap:1.5rem; padding-bottom:3.5rem}
+.eyebrow{font-family:var(--f-display); font-weight:600; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; color:var(--teal)}
+.cover h1{font-size:clamp(2.6rem,8vw,4.4rem); font-weight:700; letter-spacing:-.01em}
+.cover h1 span{color:var(--coral)}
+.cover .sub{font-size:1.2rem; color:var(--ink-soft); max-width:36rem}
+.scribble{font-family:var(--f-hand); font-size:1.6rem; color:var(--grape); line-height:1.2; transform:rotate(-2deg); display:inline-block}
+
+/* Roadmap */
+.roadmap{display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); margin-top:1rem}
+.part-card{background:var(--card); border:2px solid var(--line); border-radius:18px; padding:1.2rem 1.3rem; display:grid; gap:.6rem}
+.part-card h3{font-size:1.15rem}
+.part-card .pl{font-family:var(--f-display); font-size:.8rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft)}
+.part-card ul{list-style:none; margin:0; padding:0; display:grid; gap:.35rem}
+.part-card li a{display:flex; justify-content:space-between; gap:.8rem; text-decoration:none; color:var(--ink); font-weight:700}
+.part-card li a:hover .t{text-decoration:underline; text-decoration-color:var(--coral); text-underline-offset:4px}
+.pct{font-variant-numeric:tabular-nums; color:var(--ink-soft); font-weight:600; font-size:.9rem; white-space:nowrap}
+.overall{display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-top:.4rem}
+.bar{flex:1 1 200px; height:14px; background:var(--slate-soft); border-radius:99px; overflow:hidden; border:2px solid var(--line)}
+.bar i{display:block; height:100%; width:0; background:var(--teal); border-radius:99px; transition:width .4s ease}
+
+/* How to use + icon legend */
+.howto{margin-top:3.5rem}
+.howto h2{font-size:1.7rem}
+.legend{display:grid; gap:.9rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); margin-top:1.2rem}
+.legend div{display:flex; gap:.8rem; align-items:flex-start}
+.legend p{font-size:.98rem}
+
+/* Icons */
+.ico{flex:none; width:44px; height:44px; border-radius:50%; display:grid; place-items:center; border:2px solid currentColor}
+.ico svg{width:24px; height:24px}
+.c-tip{color:var(--teal)} .c-keep{color:var(--grape)} .c-warn{color:var(--coral)} .c-nerd{color:var(--ink-soft)}
+
+/* Parts & chapters */
+.part{margin-top:6rem; text-align:left; display:grid; gap:.6rem; padding:2rem 0 1rem; border-top:3px dashed var(--line)}
+.part .pl{font-family:var(--f-hand); font-size:2rem; color:var(--coral); line-height:1}
+.part h2{font-size:clamp(2rem,6vw,2.8rem)}
+.part p{color:var(--ink-soft); max-width:34rem}
+.chapter{margin-top:4.5rem}
+.ch-head{display:grid; gap:.5rem; margin-bottom:2rem}
+.ch-num{font-family:var(--f-display); font-weight:600; font-size:.85rem; letter-spacing:.1em; text-transform:uppercase; color:var(--teal); display:flex; align-items:center; gap:.7rem; flex-wrap:wrap}
+.ch-num .pct{letter-spacing:0; text-transform:none}
+.ch-head h2{font-size:clamp(1.9rem,5.5vw,2.5rem); font-weight:600}
+.ch-head .lede{font-size:1.15rem; color:var(--ink-soft)}
+.in-this{background:var(--card); border:2px solid var(--line); border-radius:18px; padding:1.2rem 1.4rem}
+.in-this h4{font-size:1rem; margin-bottom:.4rem}
+.in-this ul{margin:0; padding-left:1.2rem}
+.in-this li::marker{color:var(--coral)}
+.chapter h3{font-size:1.45rem; margin-top:2.8rem; font-weight:600}
+
+/* Callouts */
+.callout{display:flex; gap:1rem; align-items:flex-start; border-radius:16px; padding:1.1rem 1.25rem; margin-top:1.6rem}
+.callout p{color:var(--ink)}
+.callout .lab{font-family:var(--f-display); font-weight:600; font-size:.95rem; display:block; margin-bottom:.15rem}
+.callout.tip{background:var(--teal-soft)} .callout.tip .lab{color:var(--teal)}
+.callout.keep{background:var(--grape-soft)} .callout.keep .lab{color:var(--grape)}
+.callout.warn{background:var(--coral-soft)} .callout.warn .lab{color:var(--coral)}
+.callout.nerd{background:var(--slate-soft)} .callout.nerd .lab{color:var(--ink-soft)}
+.callout>div:last-child{min-width:0}
+
+/* Worked example */
+.example{background:var(--card); border:2px solid var(--ink); border-radius:18px; padding:1.4rem 1.5rem; margin-top:1.8rem; box-shadow:6px 6px 0 var(--marker); overflow-x:auto}
+.example h4{font-size:1.15rem; display:flex; align-items:center; gap:.6rem; flex-wrap:wrap}
+.example h4 .tag{font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; background:var(--ink); color:var(--card); padding:.15rem .6rem; border-radius:99px}
+.example .prob{margin-top:.7rem; font-weight:700}
+.example ol{margin:1rem 0 0; padding-left:0; list-style:none; counter-reset:st; display:grid; gap:.9rem}
+.example ol li{counter-increment:st; display:grid; grid-template-columns:2rem 1fr; gap:.6rem}
+.example ol li::before{content:counter(st); font-family:var(--f-display); font-weight:600; width:2rem; height:2rem; border-radius:50%; background:var(--marker); color:var(--ink); display:grid; place-items:center; font-size:.95rem}
+.example ol li>div{min-width:0}
+.example .done-line{margin-top:1rem; font-family:var(--f-hand); font-size:1.45rem; color:var(--teal); line-height:1.2}
+
+/* Practice */
+.level{margin-top:2rem}
+.level-h{display:flex; align-items:center; gap:.7rem; flex-wrap:wrap}
+.level-h h4{font-size:1.15rem; font-weight:600}
+.badge{font-family:var(--f-display); font-weight:600; font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; padding:.2rem .7rem; border-radius:99px}
+.badge.a{background:var(--teal-soft); color:var(--teal)}
+.badge.b{background:var(--grape-soft); color:var(--grape)}
+.badge.c{background:var(--coral-soft); color:var(--coral)}
+.level-h .note{font-family:var(--f-hand); font-size:1.3rem; color:var(--ink-soft); line-height:1}
+.qs{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:1rem}
+.q{display:grid; grid-template-columns:auto 1fr; gap:.9rem; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:1rem 1.15rem; transition:border-color .2s}
+.q.is-done{border-color:var(--teal)}
+.q>div{min-width:0}
+.qn{font-family:var(--f-display); font-weight:600; color:var(--coral); margin-right:.35rem}
+.chk{position:relative; width:30px; height:30px; margin-top:.1rem}
+.chk input{appearance:none; -webkit-appearance:none; width:30px; height:30px; margin:0; border:2.5px solid var(--line); border-radius:9px; background:var(--paper); cursor:pointer; display:block}
+.chk input:checked{background:var(--teal); border-color:var(--teal)}
+.chk svg{position:absolute; inset:5px; width:20px; height:20px; pointer-events:none; opacity:0; color:var(--card)}
+.chk input:checked+svg{opacity:1}
+.q-text{overflow-x:auto}
+details{margin-top:.7rem}
+summary{cursor:pointer; font-family:var(--f-display); font-weight:500; color:var(--grape); width:max-content; max-width:100%; list-style:none; display:inline-flex; align-items:center; gap:.4rem; font-size:.98rem}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+"; display:grid; place-items:center; width:1.3rem; height:1.3rem; border-radius:50%; border:2px solid currentColor; font-size:.9rem; line-height:1; transition:transform .2s}
+details[open] summary::before{content:"−"}
+.ans{margin-top:.7rem; padding:.9rem 1.1rem; border-left:4px solid var(--marker); background:var(--slate-soft); border-radius:0 12px 12px 0; font-size:1rem; overflow-x:auto}
+.ans>*+*{margin-top:.5rem}
+
+/* Matrices */
+.mat{display:inline-flex; vertical-align:middle; margin:.25rem .15rem; position:relative; padding:0 .45rem}
+.mat::before,.mat::after{content:""; position:absolute; top:0; bottom:0; width:.4rem; border:2px solid currentColor}
+.mat::before{left:0; border-right:none; border-radius:4px 0 0 4px}
+.mat::after{right:0; border-left:none; border-radius:0 4px 4px 0}
+.mat.det::before,.mat.det::after{border-top:none; border-bottom:none; border-radius:0; width:0}
+.mat-g{display:inline-grid; column-gap:.9rem; row-gap:0; padding:.2rem .35rem; text-align:center; font-variant-numeric:tabular-nums; line-height:1.55}
+.mat-g .sep{border-left:2px dashed var(--ink-soft); padding-left:.7rem}
+.disp{display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; overflow-x:auto}
+
+/* Finish */
+.finish{margin-top:6rem; text-align:center; display:grid; gap:.8rem; justify-items:center}
+.finish h2{font-size:2.2rem}
+.finish p{color:var(--ink-soft); max-width:32rem}
+.reset{font-family:var(--f-display); font-size:.95rem; background:transparent; color:var(--ink-soft); border:2px solid var(--line); border-radius:99px; padding:.45rem 1.1rem; cursor:pointer}
+.reset:hover{border-color:var(--coral); color:var(--coral)}
+
+@media (max-width:520px){
+  body{font-size:1.02rem}
+  .q{grid-template-columns:1fr; gap:.5rem}
+  .example{padding:1.1rem}
+  .example ol li{grid-template-columns:1.8rem 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tip" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-keep" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-nerd" viewBox="0 0 24 24"><circle cx="7" cy="14" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="14" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.5 14h3M3.5 14 2 9M20.5 14 22 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="wrap">
+
+<header class="cover">
+  <span class="eyebrow">A head-start workbook · 9 chapters · 83 questions</span>
+  <h1>Linear Algebra,<br><span>One Step at a Time</span></h1>
+  <p class="sub">Every chapter explains one idea in plain language, works through an example with you, then hands you practice that climbs from easy to "ooh, that's clever". Each topic leans on the one before, so go in order.</p>
+  <span class="scribble">You don't need to be a maths genius. You need a pencil.</span>
+
+  <div class="overall" aria-label="Overall progress">
+    <strong style="font-family:var(--f-display)">Your progress</strong>
+    <div class="bar"><i id="bar-all"></i></div>
+    <span class="pct" id="pct-all">0 of 0 done</span>
+  </div>
+
+  <nav class="roadmap" aria-label="Chapters">
+    <div class="part-card"><span class="pl">Part 1</span><h3>The Basics</h3><ul>
+      <li><a href="#ch1"><span class="t">1 · Vectors</span><span class="pct" data-for="1"></span></a></li>
+      <li><a href="#ch2"><span class="t">2 · Systems of equations</span><span class="pct" data-for="2"></span></a></li>
+      <li><a href="#ch3"><span class="t">3 · Matrices</span><span class="pct" data-for="3"></span></a></li></ul></div>
+    <div class="part-card"><span class="pl">Part 2</span><h3>Matrix Power Tools</h3><ul>
+      <li><a href="#ch4"><span class="t">4 · Inverses</span><span class="pct" data-for="4"></span></a></li>
+      <li><a href="#ch5"><span class="t">5 · Determinants</span><span class="pct" data-for="5"></span></a></li></ul></div>
+    <div class="part-card"><span class="pl">Part 3</span><h3>Thinking in Spaces</h3><ul>
+      <li><a href="#ch6"><span class="t">6 · Vector spaces</span><span class="pct" data-for="6"></span></a></li>
+      <li><a href="#ch7"><span class="t">7 · Linear transformations</span><span class="pct" data-for="7"></span></a></li></ul></div>
+    <div class="part-card"><span class="pl">Part 4</span><h3>The Good Stuff</h3><ul>
+      <li><a href="#ch8"><span class="t">8 · Eigenvalues</span><span class="pct" data-for="8"></span></a></li>
+      <li><a href="#ch9"><span class="t">9 · Least squares</span><span class="pct" data-for="9"></span></a></li></ul></div>
+  </nav>
+</header>
+
+<section class="howto flow">
+  <h2>How this workbook works</h2>
+  <p>Each chapter follows the same rhythm: <mark>read the big idea, follow the worked example, then try the questions yourself.</mark> Questions come in three levels. Do all the warm-ups, aim for most of the core questions, and save the stretch ones for a second lap if they stall you.</p>
+  <p>Answers hide under each question. Peek only after you've had a real go, even a messy one. Tick the box when you've got a question right, and your progress saves in this browser.</p>
+  <div class="legend">
+    <div><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><p><strong>Pro tip:</strong> a shortcut or habit that saves you time.</p></div>
+    <div><span class="ico c-keep"><svg><use href="#i-keep"/></svg></span><p><strong>Keep this:</strong> a fact you'll use in every chapter after this one.</p></div>
+    <div><span class="ico c-warn"><svg><use href="#i-warn"/></svg></span><p><strong>Watch out:</strong> the mistake almost everyone makes once.</p></div>
+    <div><span class="ico c-nerd"><svg><use href="#i-nerd"/></svg></span><p><strong>Nerd corner:</strong> the deeper why. Skippable, but satisfying.</p></div>
+  </div>
+</section>
+
+<!-- ======================= PART 1 ======================= -->
+<div class="part"><span class="pl">Part 1</span><h2>The Basics</h2><p>Vectors, equations and matrices: the three building blocks everything else is made from.</p></div>
+
+<!-- CHAPTER 1 -->
+<section class="chapter" id="ch1" data-ch="1">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 1 <span class="pct" data-for="1"></span></span>
+    <h2>Vectors: Arrows With Attitude</h2>
+    <p class="lede">A vector is just a list of numbers. Picture it as an arrow and suddenly it has a length, a direction, and opinions about other arrows.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Add vectors and multiply them by numbers</li>
+    <li>Measure a vector's length and find the angle between two vectors</li>
+    <li>Use the dot product and cross product without panicking</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>The vector <b class="v">u</b> = (2, −1, 3) means "go 2 steps along x, 1 step back along y, 3 steps up along z". Adding vectors means doing one trip and then the other, so you just add matching entries. Multiplying by a number (a <em>scalar</em>) stretches or shrinks the arrow.</p>
+    <p>The <mark>dot product</mark> multiplies matching entries and adds them up: (1, 2)·(3, 4) = 3 + 8 = 11. It answers "how much do these two arrows point the same way?" If the dot product is zero, the arrows are at right angles. Mathematicians call that <em>orthogonal</em>.</p>
+    <p>Length comes from Pythagoras: ‖<b class="v">u</b>‖ = √(<b class="v">u</b>·<b class="v">u</b>). And the angle between two vectors comes from cos θ = (<b class="v">u</b>·<b class="v">v</b>) / (‖<b class="v">u</b>‖ ‖<b class="v">v</b>‖).</p>
+  </div>
+  <div class="callout keep"><span class="ico c-keep"><svg><use href="#i-keep"/></svg></span><div><span class="lab">Keep this</span><p>Dot product = 0 means perpendicular. You will use this test in Chapters 6, 8 and 9.</p></div></div>
+  <div class="callout warn"><span class="ico c-warn"><svg><use href="#i-warn"/></svg></span><div><span class="lab">Watch out</span><p>The dot product gives you a <strong>number</strong>. The cross product gives you a <strong>vector</strong>, and it only works in 3D.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Find the angle between two vectors</h4>
+    <p class="prob">What's the angle between <b class="v">a</b> = (1, 2, 2) and <b class="v">b</b> = (2, 0, 1)?</p>
+    <ol>
+      <li><div>Dot product: (1)(2) + (2)(0) + (2)(1) = <strong>4</strong>.</div></li>
+      <li><div>Lengths: ‖<b class="v">a</b>‖ = √(1 + 4 + 4) = 3, and ‖<b class="v">b</b>‖ = √(4 + 0 + 1) = √5.</div></li>
+      <li><div>Plug in: cos θ = 4 / (3√5) ≈ 0.596.</div></li>
+      <li><div>Undo the cosine: θ ≈ 53.4°.</div></li>
+    </ol>
+    <p class="done-line">Dot, lengths, divide, inverse cos. That's the whole recipe.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="1.1"><div><p class="q-text"><span class="qn">1.1</span>Let <b class="v">u</b> = (2, −1, 3) and <b class="v">v</b> = (1, 4, −2). Compute <b class="v">u</b> + <b class="v">v</b> and 3<b class="v">u</b> − 2<b class="v">v</b>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p><b class="v">u</b> + <b class="v">v</b> = (3, 3, 1).</p><p>3<b class="v">u</b> = (6, −3, 9) and 2<b class="v">v</b> = (2, 8, −4), so 3<b class="v">u</b> − 2<b class="v">v</b> = (4, −11, 13).</p></div></details></div></li>
+    <li class="q" data-id="1.2"><div><p class="q-text"><span class="qn">1.2</span>Find the length of <b class="v">u</b> = (2, −1, 3).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>√(4 + 1 + 9) = √14 ≈ 3.74.</p></div></details></div></li>
+    <li class="q" data-id="1.3"><div><p class="q-text"><span class="qn">1.3</span>Find the unit vector (length 1) pointing the same way as (3, 4).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Length is √(9 + 16) = 5. Divide each entry by it: (3/5, 4/5).</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="1.4"><div><p class="q-text"><span class="qn">1.4</span>Compute <b class="v">u</b>·<b class="v">v</b> for the vectors in 1.1.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(2)(1) + (−1)(4) + (3)(−2) = 2 − 4 − 6 = −8.</p></div></details></div></li>
+    <li class="q" data-id="1.5"><div><p class="q-text"><span class="qn">1.5</span>Find the angle between (1, 1, 0) and (1, 0, 1).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Dot product = 1. Both lengths are √2. cos θ = 1/2, so θ = 60°.</p></div></details></div></li>
+    <li class="q" data-id="1.6"><div><p class="q-text"><span class="qn">1.6</span>Find <em>k</em> so that (<em>k</em>, 2, −1) is perpendicular to (3, <em>k</em>, 4).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Set the dot product to zero: 3k + 2k − 4 = 0, so k = 4/5.</p></div></details></div></li>
+    <li class="q" data-id="1.7"><div><p class="q-text"><span class="qn">1.7</span>Find the projection of <b class="v">a</b> = (2, 3) onto <b class="v">b</b> = (4, 1). (The projection is the "shadow" of <b class="v">a</b> on <b class="v">b</b>: proj = (<b class="v">a</b>·<b class="v">b</b> / <b class="v">b</b>·<b class="v">b</b>) <b class="v">b</b>.)</p>
+      <details><summary>Show answer</summary><div class="ans"><p><b class="v">a</b>·<b class="v">b</b> = 11 and <b class="v">b</b>·<b class="v">b</b> = 17, so the projection is (11/17)(4, 1) = (44/17, 11/17).</p></div></details></div></li>
+    <li class="q" data-id="1.8"><div><p class="q-text"><span class="qn">1.8</span>Compute the cross product (1, 2, 3) × (4, 5, 6).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(2·6 − 3·5, 3·4 − 1·6, 1·5 − 2·4) = (−3, 6, −3).</p></div></details></div></li>
+    <li class="q" data-id="1.9"><div><p class="q-text"><span class="qn">1.9</span>Find the area of the parallelogram made by (1, 2, 3) and (4, 5, 6).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The area is the length of the cross product from 1.8: √(9 + 36 + 9) = √54 = 3√6 ≈ 7.35.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="1.10"><div><p class="q-text"><span class="qn">1.10</span>Show that ‖<b class="v">u</b> + <b class="v">v</b>‖² = ‖<b class="v">u</b>‖² + 2(<b class="v">u</b>·<b class="v">v</b>) + ‖<b class="v">v</b>‖². What famous theorem do you get when <b class="v">u</b> and <b class="v">v</b> are perpendicular?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Write ‖<b class="v">u</b> + <b class="v">v</b>‖² as (<b class="v">u</b> + <b class="v">v</b>)·(<b class="v">u</b> + <b class="v">v</b>) and expand like (a + b)². When <b class="v">u</b>·<b class="v">v</b> = 0 the middle term vanishes: that's Pythagoras.</p></div></details></div></li>
+    <li class="q" data-id="1.11"><div><p class="q-text"><span class="qn">1.11</span>Find the equation of the plane through (1, 0, 2) with normal vector (2, −1, 3).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>2(x − 1) − 1(y − 0) + 3(z − 2) = 0, which tidies up to 2x − y + 3z = 8.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- CHAPTER 2 -->
+<section class="chapter" id="ch2" data-ch="2">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 2 <span class="pct" data-for="2"></span></span>
+    <h2>Systems of Equations: The Art of Elimination</h2>
+    <p class="lede">Solving several equations at once is the job linear algebra was invented for. Gaussian elimination is the one method that always works.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Write a system as an augmented matrix</li>
+    <li>Row-reduce it to echelon form and reduced echelon form (RREF)</li>
+    <li>Tell whether a system has one solution, none, or infinitely many</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>Strip away the letters and an equation system is just a grid of numbers. The system x + y = 5, 2x − y = 1 becomes the <mark>augmented matrix</mark> <span class="mat" data-m="1 1 5;2 -1 1" data-split="2"></span>. The dashed line stands where the equals signs were.</p>
+    <p>You're then allowed three <strong>row operations</strong>, none of which change the answer: swap two rows, multiply a row by a non-zero number, and add a multiple of one row to another. The goal is a staircase of leading 1s (called <em>pivots</em>) with zeros underneath them.</p>
+    <p>Once you have the staircase, read off the answer. A row like [0 0 0 | 5] says 0 = 5, so there's <strong>no solution</strong>. A column without a pivot is a <strong>free variable</strong>, which means infinitely many solutions.</p>
+  </div>
+  <div class="callout tip"><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><div><span class="lab">Pro tip</span><p>Write each operation in the margin, like R₂ → R₂ − 2R₁. When you make an arithmetic slip (you will, everyone does), you can find it in seconds.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Eliminate your way to an answer</h4>
+    <p class="prob">Solve x + y + z = 6, 2x − y + z = 3, x + 2y − z = 2.</p>
+    <ol>
+      <li><div>Augmented matrix: <span class="mat" data-m="1 1 1 6;2 -1 1 3;1 2 -1 2" data-split="3"></span></div></li>
+      <li><div>Clear column 1. R₂ → R₂ − 2R₁ and R₃ → R₃ − R₁: <span class="mat" data-m="1 1 1 6;0 -3 -1 -9;0 1 -2 -4" data-split="3"></span></div></li>
+      <li><div>Swap R₂ and R₃ to get a friendly 1, then R₃ → R₃ + 3R₂: <span class="mat" data-m="1 1 1 6;0 1 -2 -4;0 0 -7 -21" data-split="3"></span></div></li>
+      <li><div>Back-substitute from the bottom: −7z = −21 gives z = 3. Then y − 6 = −4 gives y = 2. Then x + 2 + 3 = 6 gives x = 1.</div></li>
+    </ol>
+    <p class="done-line">Answer: (1, 2, 3). Always plug it back in to check!</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="2.1"><div><p class="q-text"><span class="qn">2.1</span>Solve x + y = 5, 2x − y = 1.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Add the equations: 3x = 6, so x = 2 and y = 3.</p></div></details></div></li>
+    <li class="q" data-id="2.2"><div><p class="q-text"><span class="qn">2.2</span>Write the augmented matrix for 3x − y = 7, x + 4y − z = 0, 2y + 5z = −3.</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="3 -1 0 7;1 4 -1 0;0 2 5 -3" data-split="3"></span> Missing variables get a 0.</p></div></details></div></li>
+    <li class="q" data-id="2.3"><div><p class="q-text"><span class="qn">2.3</span>Solve 2x + y = 7, x − y = −1 using row operations on the augmented matrix.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Swap rows, then R₂ → R₂ − 2R₁ gives [0 3 | 9], so y = 3. Then x − 3 = −1, so x = 2.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="2.4"><div><p class="q-text"><span class="qn">2.4</span>Solve x + 2y − z = 4, 2x + y + z = 5, x − y + 2z = 1. Write the answer in parametric form.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>R₂ − 2R₁ and R₃ − R₁ both give −3y + 3z = −3, so one row becomes all zeros. z is free: call it t.</p><p>y = 1 + t and x = 2 − t, so (x, y, z) = (2 − t, 1 + t, t). That's a whole line of solutions.</p></div></details></div></li>
+    <li class="q" data-id="2.5"><div><p class="q-text"><span class="qn">2.5</span>Reduce <span class="mat" data-m="1 2 1 3;2 4 3 8"></span> to RREF and name the pivot columns.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>R₂ − 2R₁ gives [0 0 1 2]. Then R₁ − R₂ gives <span class="mat" data-m="1 2 0 1;0 0 1 2"></span></p><p>Pivots are in columns 1 and 3.</p></div></details></div></li>
+    <li class="q" data-id="2.6"><div><p class="q-text"><span class="qn">2.6</span>For x + ky = 1, kx + y = 1, find every k that gives (a) one solution, (b) no solution, (c) infinitely many.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>R₂ − kR₁ gives (1 − k²)y = 1 − k.</p><p>(a) k ≠ ±1. (b) k = −1, since you get 0 = 2. (c) k = 1, since both equations are x + y = 1.</p></div></details></div></li>
+    <li class="q" data-id="2.7"><div><p class="q-text"><span class="qn">2.7</span>Can 3 equations in 5 unknowns, all with right-hand side 0, have <em>only</em> the solution where everything is 0? Explain.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>No. There are at most 3 pivots but 5 columns, so at least 2 free variables. Free variables mean infinitely many solutions.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="2.8"><div><p class="q-text"><span class="qn">2.8</span>Explain why a linear system can never have exactly two solutions.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>If <b class="v">x₁</b> and <b class="v">x₂</b> both work, then every point <b class="v">x₁</b> + t(<b class="v">x₂</b> − <b class="v">x₁</b>) also works. That's infinitely many.</p></div></details></div></li>
+    <li class="q" data-id="2.9"><div><p class="q-text"><span class="qn">2.9</span>Balance C₃H₈ + O₂ → CO₂ + H₂O by setting up and solving a linear system.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Use aC₃H₈ + bO₂ → cCO₂ + dH₂O. Carbon: 3a = c. Hydrogen: 8a = 2d. Oxygen: 2b = 2c + d.</p><p>With a = 1: c = 3, d = 4, b = 5. So C₃H₈ + 5O₂ → 3CO₂ + 4H₂O.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- CHAPTER 3 -->
+<section class="chapter" id="ch3" data-ch="3">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 3 <span class="pct" data-for="3"></span></span>
+    <h2>Matrices: Spreadsheets That Do Maths</h2>
+    <p class="lede">A matrix is a rectangle of numbers. Learning to multiply them is the single most useful skill in this whole workbook.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Add, scale and transpose matrices</li>
+    <li>Multiply matrices with the row-times-column rule</li>
+    <li>Write any system as one tidy equation: A<b class="v">x</b> = <b class="v">b</b></li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>An m × n matrix has m rows and n columns. Adding matrices and multiplying them by a number works entry by entry, exactly like you'd hope.</p>
+    <p>Multiplication is the interesting one. To get the entry in row i, column j of AB, take <mark>row i of A, dot it with column j of B</mark>. It's the dot product from Chapter 1 doing all the work. That's also why sizes must match: (m × <strong>n</strong>) times (<strong>n</strong> × p) gives m × p.</p>
+    <p>The <em>transpose</em> Aᵀ flips a matrix over its diagonal, so rows become columns.</p>
+  </div>
+  <div class="callout warn"><span class="ico c-warn"><svg><use href="#i-warn"/></svg></span><div><span class="lab">Watch out</span><p>AB is usually <strong>not</strong> equal to BA. Order matters in matrix multiplication, like putting on socks before shoes.</p></div></div>
+  <div class="callout tip"><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><div><span class="lab">Pro tip</span><p>This is what NumPy's <code>A @ B</code> does. Once you can do it by hand, check yourself in Python: <code>python3 -c "import numpy as np; print(np.array([[1,2],[3,4]]) @ np.array([[0,1],[-1,2]]))"</code></p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Multiply two matrices</h4>
+    <p class="prob">Compute AB where A = <span class="mat" data-m="2 1;0 3"></span> and B = <span class="mat" data-m="1 4;5 -2"></span>.</p>
+    <ol>
+      <li><div>Top-left: row 1 of A · column 1 of B = (2)(1) + (1)(5) = 7.</div></li>
+      <li><div>Top-right: row 1 · column 2 = (2)(4) + (1)(−2) = 6.</div></li>
+      <li><div>Bottom-left: row 2 · column 1 = (0)(1) + (3)(5) = 15.</div></li>
+      <li><div>Bottom-right: row 2 · column 2 = (0)(4) + (3)(−2) = −6. So AB = <span class="mat" data-m="7 6;15 -6"></span></div></li>
+    </ol>
+    <p class="done-line">Trace a finger along the row and down the column. It helps!</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <p style="margin-top:1rem">For 3.1 to 3.4 and 3.6, use A = <span class="mat" data-m="1 2;3 4"></span> and B = <span class="mat" data-m="0 1;-1 2"></span>.</p>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="3.1"><div><p class="q-text"><span class="qn">3.1</span>Compute A + B and 2A − B.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>A + B = <span class="mat" data-m="1 3;2 6"></span> and 2A − B = <span class="mat" data-m="2 3;7 6"></span></p></div></details></div></li>
+    <li class="q" data-id="3.2"><div><p class="q-text"><span class="qn">3.2</span>Compute AB.</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="-2 5;-4 11"></span></p></div></details></div></li>
+    <li class="q" data-id="3.3"><div><p class="q-text"><span class="qn">3.3</span>Compute BA. Is it the same as AB?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>BA = <span class="mat" data-m="3 4;5 6"></span>. Not the same, which proves order matters.</p></div></details></div></li>
+    <li class="q" data-id="3.4"><div><p class="q-text"><span class="qn">3.4</span>Write down Aᵀ.</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="1 3;2 4"></span></p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="3.5"><div><p class="q-text"><span class="qn">3.5</span>C is 3 × 2 and D is 2 × 4. Which of CD, DC, CᵀC and DDᵀ exist, and what size is each?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>CD is 3 × 4. DC doesn't exist (4 ≠ 3). CᵀC is 2 × 2. DDᵀ is 2 × 2.</p></div></details></div></li>
+    <li class="q" data-id="3.6"><div><p class="q-text"><span class="qn">3.6</span>Check that (AB)ᵀ = BᵀAᵀ.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Both come out as <span class="mat" data-m="-2 -4;5 11"></span>. Notice the order flips.</p></div></details></div></li>
+    <li class="q" data-id="3.7"><div><p class="q-text"><span class="qn">3.7</span>Find a 2 × 2 matrix M that isn't all zeros but has M² = 0.</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="0 1;0 0"></span> works. Matrices can do things ordinary numbers can't!</p></div></details></div></li>
+    <li class="q" data-id="3.8"><div><p class="q-text"><span class="qn">3.8</span>Write the system from Chapter 2's worked example as A<b class="v">x</b> = <b class="v">b</b>.</p>
+      <details><summary>Show answer</summary><div class="ans"><div class="disp"><span class="mat" data-m="1 1 1;2 -1 1;1 2 -1"></span><span class="mat" data-m="x;y;z"></span> = <span class="mat" data-m="6;3;2"></span></div></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="3.9"><div><p class="q-text"><span class="qn">3.9</span>A matrix is <em>symmetric</em> if Aᵀ = A. Prove: if A and B are symmetric, then AB is symmetric exactly when AB = BA.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(AB)ᵀ = BᵀAᵀ = BA. So (AB)ᵀ = AB exactly when BA = AB.</p></div></details></div></li>
+    <li class="q" data-id="3.10"><div><p class="q-text"><span class="qn">3.10</span>The <em>trace</em> is the sum of the diagonal. Prove that trace(AB) = trace(BA) for square A and B.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The diagonal of AB adds up all products aᵢⱼbⱼᵢ. The diagonal of BA adds up all bⱼᵢaᵢⱼ. Same terms, same sum.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- ======================= PART 2 ======================= -->
+<div class="part"><span class="pl">Part 2</span><h2>Matrix Power Tools</h2><p>Two tools that tell you whether a matrix can be "undone", and what that undoing looks like.</p></div>
+
+<!-- CHAPTER 4 -->
+<section class="chapter" id="ch4" data-ch="4">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 4 <span class="pct" data-for="4"></span></span>
+    <h2>Inverses: The Undo Button</h2>
+    <p class="lede">You can't divide by a matrix, but you can multiply by its inverse, which does the same job.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Use the 2 × 2 inverse shortcut</li>
+    <li>Find bigger inverses by row-reducing [A | I]</li>
+    <li>Solve A<b class="v">x</b> = <b class="v">b</b> with <b class="v">x</b> = A⁻¹<b class="v">b</b></li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>The <em>identity matrix</em> I has 1s down the diagonal and 0s everywhere else. It's the matrix version of the number 1: AI = A. The <mark>inverse A⁻¹</mark> is the matrix with AA⁻¹ = I.</p>
+    <p>For a 2 × 2 matrix there's a shortcut. For <span class="mat" data-m="a b;c d"></span>, swap a and d, flip the signs of b and c, then divide everything by ad − bc.</p>
+    <p>For bigger matrices, write A and I side by side as [A | I] and row-reduce until the left side becomes I. Whatever's on the right is A⁻¹.</p>
+  </div>
+  <div class="callout warn"><span class="ico c-warn"><svg><use href="#i-warn"/></svg></span><div><span class="lab">Watch out</span><p>If ad − bc = 0, there's no inverse. That number is so important it gets its own chapter next.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Invert and solve</h4>
+    <p class="prob">Find the inverse of A = <span class="mat" data-m="3 1;5 2"></span> and use it to solve 3x + y = 5, 5x + 2y = 9.</p>
+    <ol>
+      <li><div>ad − bc = (3)(2) − (1)(5) = 1.</div></li>
+      <li><div>Swap, flip, divide by 1: A⁻¹ = <span class="mat" data-m="2 -1;-5 3"></span></div></li>
+      <li><div>Multiply: <b class="v">x</b> = A⁻¹<b class="v">b</b> = <span class="mat" data-m="2 -1;-5 3"></span><span class="mat" data-m="5;9"></span> = <span class="mat" data-m="1;2"></span></div></li>
+      <li><div>Check: 3(1) + 2 = 5 and 5(1) + 2(2) = 9.</div></li>
+    </ol>
+    <p class="done-line">x = 1, y = 2. Undo button: pressed.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="4.1"><div><p class="q-text"><span class="qn">4.1</span>Find the inverse of <span class="mat" data-m="2 1;5 3"></span>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>ad − bc = 6 − 5 = 1, so the inverse is <span class="mat" data-m="3 -1;-5 2"></span></p></div></details></div></li>
+    <li class="q" data-id="4.2"><div><p class="q-text"><span class="qn">4.2</span>Check your answer to 4.1 by multiplying the two matrices.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>You should get <span class="mat" data-m="1 0;0 1"></span>. If not, hunt for a sign error.</p></div></details></div></li>
+    <li class="q" data-id="4.3"><div><p class="q-text"><span class="qn">4.3</span>Does <span class="mat" data-m="4 2;6 3"></span> have an inverse? Why or why not?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>No. ad − bc = 12 − 12 = 0. Also, the second row is 1.5 times the first.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="4.4"><div><p class="q-text"><span class="qn">4.4</span>Find the inverse of M = <span class="mat" data-m="1 0 2;2 1 3;0 1 1"></span> by row-reducing [M | I].</p>
+      <details><summary>Show answer</summary><div class="ans"><p>M⁻¹ = <span class="mat" data-m="-1 1 -1;-1 1/2 1/2;1 -1/2 1/2"></span></p><p>Check by multiplying M by your answer.</p></div></details></div></li>
+    <li class="q" data-id="4.5"><div><p class="q-text"><span class="qn">4.5</span>Use the inverse from 4.1 to solve 2x + y = 4, 5x + 3y = 11.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>x = 3(4) − 11 = 1 and y = −5(4) + 2(11) = 2.</p></div></details></div></li>
+    <li class="q" data-id="4.6"><div><p class="q-text"><span class="qn">4.6</span>For which k does <span class="mat" data-m="1 k;k 4"></span> have an inverse?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Need 4 − k² ≠ 0, so any k except 2 and −2.</p></div></details></div></li>
+    <li class="q" data-id="4.7"><div><p class="q-text"><span class="qn">4.7</span>Show that (AB)⁻¹ = B⁻¹A⁻¹. Why does the order flip?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(AB)(B⁻¹A⁻¹) = A(BB⁻¹)A⁻¹ = AA⁻¹ = I. You undo the last thing first, like taking off shoes before socks.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="4.8"><div><p class="q-text"><span class="qn">4.8</span>Find a 2 × 2 matrix with A² = I that isn't I or −I. What's its inverse?</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="0 1;1 0"></span> swaps the two entries of a vector, so doing it twice does nothing. It is its own inverse.</p></div></details></div></li>
+    <li class="q" data-id="4.9"><div><p class="q-text"><span class="qn">4.9</span>Prove that if A has an inverse, A<b class="v">x</b> = <b class="v">0</b> only has the solution <b class="v">x</b> = <b class="v">0</b>. Then name three other statements that mean "A has an inverse".</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Multiply both sides by A⁻¹: <b class="v">x</b> = A⁻¹<b class="v">0</b> = <b class="v">0</b>.</p><p>Equivalent statements: det A ≠ 0; A row-reduces to I; the columns of A are linearly independent; A<b class="v">x</b> = <b class="v">b</b> has exactly one solution for every <b class="v">b</b>.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- CHAPTER 5 -->
+<section class="chapter" id="ch5" data-ch="5">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 5 <span class="pct" data-for="5"></span></span>
+    <h2>Determinants: One Number That Tells All</h2>
+    <p class="lede">Squash a whole square matrix into one number and it tells you whether the matrix is invertible and how much it stretches area.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Compute 2 × 2 and 3 × 3 determinants</li>
+    <li>Know how each row operation changes the determinant</li>
+    <li>Use determinants for area and for Cramer's rule</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>For a 2 × 2 matrix, the determinant is <mark>ad − bc</mark>, the same number from the inverse shortcut. Geometrically, it's the area of the parallelogram the two columns make. If it's 0, the columns are squashed flat onto one line, and there's no way to undo that.</p>
+    <p>For 3 × 3, use <em>cofactor expansion</em>: go along the top row, multiply each entry by the 2 × 2 determinant left when you cover its row and column, and use the sign pattern + − +.</p>
+  </div>
+  <div class="callout keep"><span class="ico c-keep"><svg><use href="#i-keep"/></svg></span><div><span class="lab">Keep this</span><p>Swapping two rows flips the sign. Multiplying a row by k multiplies the determinant by k. Adding a multiple of one row to another changes nothing. And det(AB) = det A · det B.</p></div></div>
+  <div class="callout tip"><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><div><span class="lab">Pro tip</span><p>Expand along whichever row or column has the most zeros. Less work, fewer mistakes. For a triangular matrix, just multiply the diagonal.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> A 3 × 3 determinant</h4>
+    <p class="prob">Find the determinant of <span class="mat det" data-m="1 2 0;3 1 4;0 2 1"></span></p>
+    <ol>
+      <li><div>Entry 1 (sign +): cover its row and column, leaving <span class="mat det" data-m="1 4;2 1"></span> = 1 − 8 = −7. Contribution: +1(−7) = −7.</div></li>
+      <li><div>Entry 2 (sign −): leaves <span class="mat det" data-m="3 4;0 1"></span> = 3. Contribution: −2(3) = −6.</div></li>
+      <li><div>Entry 0 (sign +): contributes 0, no matter what. Free points!</div></li>
+      <li><div>Add up: −7 − 6 + 0 = −13. Not zero, so this matrix is invertible.</div></li>
+    </ol>
+    <p class="done-line">Cover, shrink, sign, add.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="5.1"><div><p class="q-text"><span class="qn">5.1</span>Find <span class="mat det" data-m="3 -2;4 1"></span>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>3(1) − (−2)(4) = 3 + 8 = 11.</p></div></details></div></li>
+    <li class="q" data-id="5.2"><div><p class="q-text"><span class="qn">5.2</span>Find <span class="mat det" data-m="2 0 1;1 3 2;1 1 1"></span> by cofactor expansion. Is the matrix invertible?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>2(3 − 2) − 0 + 1(1 − 3) = 2 − 2 = 0. Not invertible.</p></div></details></div></li>
+    <li class="q" data-id="5.3"><div><p class="q-text"><span class="qn">5.3</span>Find <span class="mat det" data-m="2 5 7;0 -3 1;0 0 4"></span>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Triangular, so multiply the diagonal: 2 × (−3) × 4 = −24.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="5.4"><div><p class="q-text"><span class="qn">5.4</span>A is 3 × 3 with det A = 5. Find det(2A), det(Aᵀ), det(A⁻¹) and det(A²).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>det(2A) = 2³ × 5 = 40, since every one of the 3 rows gets doubled. det(Aᵀ) = 5. det(A⁻¹) = 1/5. det(A²) = 25.</p></div></details></div></li>
+    <li class="q" data-id="5.5"><div><p class="q-text"><span class="qn">5.5</span>A 3 × 3 matrix has determinant 7. What's the determinant after (a) swapping rows 1 and 2, (b) doubling row 2, (c) adding 3 × row 1 to row 2?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(a) −7. (b) 14. (c) 7, unchanged.</p></div></details></div></li>
+    <li class="q" data-id="5.6"><div><p class="q-text"><span class="qn">5.6</span>Find every λ that makes <span class="mat det" data-m="2−λ 1;1 2−λ"></span> = 0.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(2 − λ)² − 1 = 0, so 2 − λ = ±1, giving λ = 1 or λ = 3. Remember this question: it's a sneak preview of Chapter 8.</p></div></details></div></li>
+    <li class="q" data-id="5.7"><div><p class="q-text"><span class="qn">5.7</span>Use a determinant to find the area of the triangle with corners (0, 0), (4, 1) and (2, 3).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The parallelogram has area |4·3 − 1·2| = 10. The triangle is half: 5.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="5.8"><div><p class="q-text"><span class="qn">5.8</span>Prove that a matrix with a row of zeros, or with two identical rows, has determinant 0.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Zero row: expand along it and every term is 0. Equal rows: swapping them flips the sign but leaves the matrix the same, so det = −det, which forces det = 0.</p></div></details></div></li>
+    <li class="q" data-id="5.9"><div><p class="q-text"><span class="qn">5.9</span>Cramer's rule says z = det(A_z) / det(A), where A_z is A with its z-column replaced by <b class="v">b</b>. Use it to find only z in the Chapter 2 worked example.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>det A = 7 and det A_z = 21, so z = 3. Matches what elimination gave us.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- ======================= PART 3 ======================= -->
+<div class="part"><span class="pl">Part 3</span><h2>Thinking in Spaces</h2><p>The part where linear algebra gets abstract. Take it slowly: these ideas click on the second read, not the first.</p></div>
+
+<!-- CHAPTER 6 -->
+<section class="chapter" id="ch6" data-ch="6">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 6 <span class="pct" data-for="6"></span></span>
+    <h2>Vector Spaces: Where Vectors Live</h2>
+    <p class="lede">Span, independence, basis, dimension. Four words that sound scary and turn out to describe something you can picture.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Decide if a vector is a combination of others (span)</li>
+    <li>Test whether vectors are linearly independent</li>
+    <li>Find a basis, the rank and the nullity of a matrix</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>The <mark>span</mark> of some vectors is everywhere you can reach by stretching and adding them. Two arrows that aren't parallel span a whole flat plane.</p>
+    <p>Vectors are <mark>linearly independent</mark> if none of them is a combination of the others: no passengers, every vector adds a new direction. A <mark>basis</mark> is an independent set that spans the whole space. The number of vectors in a basis is the <em>dimension</em>.</p>
+    <p>A <em>subspace</em> is a smaller space inside a bigger one. It must contain the zero vector and stay closed under adding and scaling.</p>
+  </div>
+  <div class="callout tip"><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><div><span class="lab">Pro tip</span><p>Almost every question here turns into Chapter 2. Put the vectors in as columns, row-reduce, and look at the pivots.</p></div></div>
+  <div class="callout nerd"><span class="ico c-nerd"><svg><use href="#i-nerd"/></svg></span><div><span class="lab">Nerd corner</span><p>Rank + nullity = number of columns. Pivot columns give the rank; free variables give the nullity. This is the <em>rank–nullity theorem</em>, and it shows up again in Chapter 7.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Are these vectors independent?</h4>
+    <p class="prob">Are (1, 2, 1), (0, 1, 3) and (1, 3, 4) linearly independent?</p>
+    <ol>
+      <li><div>Put them in as columns: <span class="mat" data-m="1 0 1;2 1 3;1 3 4"></span></div></li>
+      <li><div>R₂ − 2R₁ and R₃ − R₁: <span class="mat" data-m="1 0 1;0 1 1;0 3 3"></span></div></li>
+      <li><div>R₃ − 3R₂ gives a row of zeros: only 2 pivots for 3 vectors.</div></li>
+      <li><div>So they're <strong>dependent</strong>. In fact (1, 3, 4) = (1, 2, 1) + (0, 1, 3). Caught a passenger!</div></li>
+    </ol>
+    <p class="done-line">Pivot in every column = independent.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="6.1"><div><p class="q-text"><span class="qn">6.1</span>Is (2, 5) a combination of (1, 1) and (1, 2)? If so, find the weights.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Yes: (2, 5) = −1(1, 1) + 3(1, 2).</p></div></details></div></li>
+    <li class="q" data-id="6.2"><div><p class="q-text"><span class="qn">6.2</span>Is the line y = 2x a subspace of R²? What about y = 2x + 1?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>y = 2x is: it passes through the origin and stays closed. y = 2x + 1 isn't: it misses (0, 0).</p></div></details></div></li>
+    <li class="q" data-id="6.3"><div><p class="q-text"><span class="qn">6.3</span>Are (1, 2, 3) and (2, 4, 6) linearly independent?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>No. The second is exactly twice the first.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="6.4"><div><p class="q-text"><span class="qn">6.4</span>Are (1, 0, 1), (0, 1, 1) and (1, 1, 0) independent? Do they form a basis of R³?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The matrix with these columns has determinant −2 ≠ 0, so yes to both. Three independent vectors in 3D always make a basis.</p></div></details></div></li>
+    <li class="q" data-id="6.5"><div><p class="q-text"><span class="qn">6.5</span>Write (3, 2, 1) as a combination of the three vectors in 6.4.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(3, 2, 1) = 1(1, 0, 1) + 0(0, 1, 1) + 2(1, 1, 0).</p></div></details></div></li>
+    <li class="q" data-id="6.6"><div><p class="q-text"><span class="qn">6.6</span>For the matrix in 2.5, find a basis for its column space and null space, and state its rank and nullity.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Column space: (1, 2) and (1, 3), the original pivot columns. Null space: (−2, 1, 0, 0) and (−1, 0, −2, 1).</p><p>Rank 2, nullity 2, and 2 + 2 = 4 columns.</p></div></details></div></li>
+    <li class="q" data-id="6.7"><div><p class="q-text"><span class="qn">6.7</span>Is (1, 3, 2) in the span of (1, 1, 0) and (0, 1, 1)?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Yes: 1(1, 1, 0) + 2(0, 1, 1) = (1, 3, 2).</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="6.8"><div><p class="q-text"><span class="qn">6.8</span>Show that 2 × 2 symmetric matrices form a subspace of all 2 × 2 matrices, and find its dimension.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The zero matrix is symmetric, and sums and multiples of symmetric matrices stay symmetric. Each one looks like <span class="mat" data-m="a b;b c"></span>, so 3 free numbers: dimension 3.</p></div></details></div></li>
+    <li class="q" data-id="6.9"><div><p class="q-text"><span class="qn">6.9</span>Do 1, 1 + x and 1 + x + x² form a basis for polynomials of degree at most 2?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Yes. They're independent (each adds a new power of x), and that space has dimension 3.</p></div></details></div></li>
+    <li class="q" data-id="6.10"><div><p class="q-text"><span class="qn">6.10</span>Prove: if <b class="v">v₁</b>, <b class="v">v₂</b>, <b class="v">v₃</b> are independent, so are <b class="v">v₁</b>, <b class="v">v₁</b> + <b class="v">v₂</b> and <b class="v">v₁</b> + <b class="v">v₂</b> + <b class="v">v₃</b>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Set a combination equal to <b class="v">0</b> and regroup by <b class="v">v₁</b>, <b class="v">v₂</b>, <b class="v">v₃</b>. Independence forces each grouped coefficient to 0, and solving back gives all the weights as 0.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- CHAPTER 7 -->
+<section class="chapter" id="ch7" data-ch="7">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 7 <span class="pct" data-for="7"></span></span>
+    <h2>Linear Transformations: Matrices in Motion</h2>
+    <p class="lede">Here's the plot twist: every matrix is secretly a function that moves vectors around. Rotations, reflections, stretches and shears.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Check whether a function is linear</li>
+    <li>Build the matrix for a rotation, reflection or shear</li>
+    <li>Find the kernel and range of a transformation</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>A function T is <em>linear</em> if T(<b class="v">u</b> + <b class="v">v</b>) = T(<b class="v">u</b>) + T(<b class="v">v</b>) and T(c<b class="v">u</b>) = cT(<b class="v">u</b>). In plain words, it keeps grid lines straight, evenly spaced and the origin fixed.</p>
+    <p>The magic trick: <mark>to find T's matrix, see where T sends (1, 0) and (0, 1)</mark>. Those two answers become the columns. Doing one transformation after another is just matrix multiplication.</p>
+    <p>The <em>kernel</em> is everything T squashes to zero (that's the null space from Chapter 6). The <em>range</em> is everything T can reach (the column space).</p>
+  </div>
+  <div class="callout warn"><span class="ico c-warn"><svg><use href="#i-warn"/></svg></span><div><span class="lab">Watch out</span><p>"First do R, then do F" is written FR, not RF. The matrix next to the vector acts first.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Build a transformation matrix</h4>
+    <p class="prob">Find the matrix that stretches everything horizontally by 3 and then flips it upside down.</p>
+    <ol>
+      <li><div>Stretch: (1, 0) → (3, 0) and (0, 1) → (0, 1). So S = <span class="mat" data-m="3 0;0 1"></span></div></li>
+      <li><div>Flip: (1, 0) → (1, 0) and (0, 1) → (0, −1). So F = <span class="mat" data-m="1 0;0 -1"></span></div></li>
+      <li><div>Stretch first, then flip. The flip goes on the left: FS = <span class="mat" data-m="1 0;0 -1"></span><span class="mat" data-m="3 0;0 1"></span> = <span class="mat" data-m="3 0;0 -1"></span></div></li>
+      <li><div>Test it: (1, 1) → (3, −1). Stretched right, flipped down.</div></li>
+    </ol>
+    <p class="done-line">Columns = where the basis arrows land.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="7.1"><div><p class="q-text"><span class="qn">7.1</span>Is T(x, y) = (x + y, 2x) linear? Is T(x, y) = (x + 1, y)?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The first is. The second isn't: it sends (0, 0) to (1, 0), and linear maps always keep the origin fixed.</p></div></details></div></li>
+    <li class="q" data-id="7.2"><div><p class="q-text"><span class="qn">7.2</span>Find the matrix of T(x, y) = (x + y, 2x, −y).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>T(1, 0) = (1, 2, 0) and T(0, 1) = (1, 0, −1), so the matrix is <span class="mat" data-m="1 1;2 0;0 -1"></span></p></div></details></div></li>
+    <li class="q" data-id="7.3"><div><p class="q-text"><span class="qn">7.3</span>Write the matrix that rotates 90° anticlockwise, and apply it to (3, 1).</p>
+      <details><summary>Show answer</summary><div class="ans"><p><span class="mat" data-m="0 -1;1 0"></span> sends (3, 1) to (−1, 3).</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="7.4"><div><p class="q-text"><span class="qn">7.4</span>Write the matrix that reflects in the line y = x. Then find the single matrix for "rotate 90° anticlockwise, then reflect in y = x". What does it do?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Reflection: <span class="mat" data-m="0 1;1 0"></span>. Combined: <span class="mat" data-m="0 1;1 0"></span><span class="mat" data-m="0 -1;1 0"></span> = <span class="mat" data-m="1 0;0 -1"></span>, a reflection in the x-axis.</p></div></details></div></li>
+    <li class="q" data-id="7.5"><div><p class="q-text"><span class="qn">7.5</span>For T(x, y, z) = (x + 2y + z, 2x + 4y + 3z), find the kernel and range. Is T one-to-one? Onto?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Kernel: everything along (−2, 1, 0). Range: all of R². Not one-to-one (the kernel isn't just zero), but onto.</p></div></details></div></li>
+    <li class="q" data-id="7.6"><div><p class="q-text"><span class="qn">7.6</span>T is linear, T(1, 0) = (2, 1) and T(0, 1) = (−1, 3). Find T(4, −2).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>4(2, 1) − 2(−1, 3) = (10, −2).</p></div></details></div></li>
+    <li class="q" data-id="7.7"><div><p class="q-text"><span class="qn">7.7</span>Apply the shear <span class="mat" data-m="1 2;0 1"></span> to the unit square. Where do the corners go, and why doesn't the area change?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(0, 0), (1, 0), (1, 1), (0, 1) go to (0, 0), (1, 0), (3, 1), (2, 1). The determinant is 1, so area stays 1.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="7.8"><div><p class="q-text"><span class="qn">7.8</span>Prove that the kernel of any linear transformation is a subspace.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>T(<b class="v">0</b>) = <b class="v">0</b>. If T(<b class="v">u</b>) = T(<b class="v">v</b>) = <b class="v">0</b>, then T(<b class="v">u</b> + <b class="v">v</b>) = <b class="v">0</b> and T(c<b class="v">u</b>) = <b class="v">0</b>.</p></div></details></div></li>
+    <li class="q" data-id="7.9"><div><p class="q-text"><span class="qn">7.9</span>T takes vectors in R⁵ to R³ and reaches all of R³. What's the dimension of its kernel?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Rank–nullity: 5 = 3 + nullity, so the kernel has dimension 2.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- ======================= PART 4 ======================= -->
+<div class="part"><span class="pl">Part 4</span><h2>The Good Stuff</h2><p>Where everything you've built pays off, and where linear algebra meets data science.</p></div>
+
+<!-- CHAPTER 8 -->
+<section class="chapter" id="ch8" data-ch="8">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 8 <span class="pct" data-for="8"></span></span>
+    <h2>Eigenvalues: The Directions That Don't Budge</h2>
+    <p class="lede">Most vectors get knocked sideways by a matrix. A special few only get stretched. Finding them unlocks PCA, Google's PageRank and much more.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Find eigenvalues with the characteristic equation</li>
+    <li>Find the eigenvectors that go with them</li>
+    <li>Diagonalise a matrix and use it to compute powers fast</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>An <mark>eigenvector</mark> <b class="v">v</b> of A is a non-zero vector where A<b class="v">v</b> = λ<b class="v">v</b>. The matrix just stretches it by the number λ, the <em>eigenvalue</em>.</p>
+    <p>To find them, rewrite as (A − λI)<b class="v">v</b> = <b class="v">0</b>. For a non-zero solution, A − λI must <em>not</em> be invertible, so det(A − λI) = 0. Solve that for λ (Chapter 5), then find the null space of A − λI for each λ (Chapter 6).</p>
+    <p>If you get enough eigenvectors, you can write A = PDP⁻¹, where D is diagonal. Then A¹⁰ = PD¹⁰P⁻¹, and powering a diagonal matrix is easy.</p>
+  </div>
+  <div class="callout keep"><span class="ico c-keep"><svg><use href="#i-keep"/></svg></span><div><span class="lab">Keep this</span><p>The eigenvalues add up to the trace and multiply to the determinant. It's a free 5-second check on your answer.</p></div></div>
+  <div class="callout nerd"><span class="ico c-nerd"><svg><use href="#i-nerd"/></svg></span><div><span class="lab">Nerd corner</span><p>Principal component analysis (PCA), a data science staple, is eigenvectors of a covariance matrix. The biggest eigenvalue points along the direction where your data varies most.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Eigenvalues and eigenvectors</h4>
+    <p class="prob">Find the eigenvalues and eigenvectors of A = <span class="mat" data-m="2 1;1 2"></span></p>
+    <ol>
+      <li><div>det(A − λI) = (2 − λ)² − 1 = 0. You solved this in 5.6: λ = 1 or 3.</div></li>
+      <li><div>λ = 3: A − 3I = <span class="mat" data-m="-1 1;1 -1"></span>, so x = y. Eigenvector (1, 1).</div></li>
+      <li><div>λ = 1: A − I = <span class="mat" data-m="1 1;1 1"></span>, so x = −y. Eigenvector (1, −1).</div></li>
+      <li><div>Check: 3 + 1 = 4 = trace, and 3 × 1 = 3 = det. Both match.</div></li>
+    </ol>
+    <p class="done-line">det = 0, solve for λ, find null space. Repeat.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="8.1"><div><p class="q-text"><span class="qn">8.1</span>Check that (1, 1) is an eigenvector of <span class="mat" data-m="4 -1;2 1"></span>. What's its eigenvalue?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>A(1, 1) = (3, 3) = 3(1, 1). Eigenvalue 3.</p></div></details></div></li>
+    <li class="q" data-id="8.2"><div><p class="q-text"><span class="qn">8.2</span>Write down the eigenvalues of <span class="mat" data-m="4 0;0 -1"></span> and <span class="mat" data-m="2 7;0 5"></span> without calculating.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>For diagonal or triangular matrices, read them off the diagonal: 4 and −1; 2 and 5.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="8.3"><div><p class="q-text"><span class="qn">8.3</span>Find the eigenvalues and eigenvectors of <span class="mat" data-m="4 1;2 3"></span>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>λ² − 7λ + 10 = 0, so λ = 5 or 2.</p><p>λ = 5: eigenvector (1, 1). λ = 2: eigenvector (1, −2).</p></div></details></div></li>
+    <li class="q" data-id="8.4"><div><p class="q-text"><span class="qn">8.4</span>Diagonalise the matrix from 8.3 as PDP⁻¹, then use it to compute A³.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>P = <span class="mat" data-m="1 1;1 -2"></span>, D = <span class="mat" data-m="5 0;0 2"></span></p><p>A³ = PD³P⁻¹ = <span class="mat" data-m="86 39;78 47"></span></p></div></details></div></li>
+    <li class="q" data-id="8.5"><div><p class="q-text"><span class="qn">8.5</span>Find the eigenvalues and eigenvectors of <span class="mat" data-m="1 2;2 1"></span>.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>λ = 3 with (1, 1), and λ = −1 with (1, −1).</p></div></details></div></li>
+    <li class="q" data-id="8.6"><div><p class="q-text"><span class="qn">8.6</span>Can <span class="mat" data-m="1 1;0 1"></span> be diagonalised? Explain.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>No. λ = 1 appears twice, but A − I only gives one independent eigenvector, (1, 0). You need two to build P.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="8.7"><div><p class="q-text"><span class="qn">8.7</span>Show that if λ is an eigenvalue of A, then λ² is an eigenvalue of A².</p>
+      <details><summary>Show answer</summary><div class="ans"><p>A²<b class="v">v</b> = A(λ<b class="v">v</b>) = λA<b class="v">v</b> = λ²<b class="v">v</b>.</p></div></details></div></li>
+    <li class="q" data-id="8.8"><div><p class="q-text"><span class="qn">8.8</span>A weather model says: a sunny day is followed by sun 90% of the time; a rainy day is followed by sun 20% of the time. The transition matrix is <span class="mat" data-m="0.9 0.2;0.1 0.8"></span>. In the long run, what fraction of days are sunny?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Find the eigenvector for λ = 1: −0.1x + 0.2y = 0, so x = 2y. Scaled to add to 1: (2/3, 1/3). Two thirds of days are sunny.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<!-- CHAPTER 9 -->
+<section class="chapter" id="ch9" data-ch="9">
+  <header class="ch-head">
+    <span class="ch-num">Chapter 9 <span class="pct" data-for="9"></span></span>
+    <h2>Least Squares: Best Fit, No Drama</h2>
+    <p class="lede">Real data never lies perfectly on a line. This chapter finds the line that comes closest, and it's exactly how linear regression works.</p>
+  </header>
+  <div class="in-this"><h4>In this chapter you will</h4><ul>
+    <li>Build orthonormal bases with Gram–Schmidt</li>
+    <li>Project a vector onto a subspace</li>
+    <li>Fit a best line to data with the normal equations</li></ul></div>
+
+  <h3>The big idea</h3>
+  <div class="flow">
+    <p>Vectors that are all perpendicular to each other and have length 1 form an <em>orthonormal</em> set. They're the nicest possible basis, and <mark>Gram–Schmidt</mark> builds one from any basis: take each vector and subtract its projections onto the ones you already have.</p>
+    <p>When A<b class="v">x</b> = <b class="v">b</b> has no solution (too many data points for one line), we find the <b class="v">x</b> that makes A<b class="v">x</b> as close to <b class="v">b</b> as possible. The answer solves the <mark>normal equations</mark> AᵀA<b class="v">x</b> = Aᵀ<b class="v">b</b>.</p>
+  </div>
+  <div class="callout tip"><span class="ico c-tip"><svg><use href="#i-tip"/></svg></span><div><span class="lab">Pro tip</span><p>For a line y = c₀ + c₁x, each data point gives a row (1, x) in A. The column of 1s is what gives the line its intercept.</p></div></div>
+  <div class="callout nerd"><span class="ico c-nerd"><svg><use href="#i-nerd"/></svg></span><div><span class="lab">Nerd corner</span><p>When you run <code>LinearRegression().fit()</code> in scikit-learn, this is the maths underneath.</p></div></div>
+
+  <div class="example">
+    <h4><span class="tag">Worked example</span> Fit a line to data</h4>
+    <p class="prob">Find the best-fit line through (1, 1), (2, 2) and (3, 2).</p>
+    <ol>
+      <li><div>Set up A and <b class="v">b</b>: <span class="mat" data-m="1 1;1 2;1 3"></span> and <span class="mat" data-m="1;2;2"></span></div></li>
+      <li><div>Compute AᵀA = <span class="mat" data-m="3 6;6 14"></span> and Aᵀ<b class="v">b</b> = <span class="mat" data-m="5;11"></span></div></li>
+      <li><div>Solve 3c₀ + 6c₁ = 5 and 6c₀ + 14c₁ = 11. Double the first and subtract: 2c₁ = 1, so c₁ = 1/2. Then c₀ = 2/3.</div></li>
+      <li><div>Best line: y = 2/3 + x/2.</div></li>
+    </ol>
+    <p class="done-line">You just did linear regression by hand. Nice.</p>
+  </div>
+
+  <h3>Your turn</h3>
+  <div class="level"><div class="level-h"><span class="badge a">Warm-up</span><h4>Get comfortable</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="9.1"><div><p class="q-text"><span class="qn">9.1</span>Are (1, 2, −1) and (3, −1, 1) perpendicular?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Yes: 3 − 2 − 1 = 0.</p></div></details></div></li>
+    <li class="q" data-id="9.2"><div><p class="q-text"><span class="qn">9.2</span>Turn both vectors in 9.1 into unit vectors.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>(1, 2, −1)/√6 and (3, −1, 1)/√11.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge b">Core</span><h4>The real deal</h4></div>
+  <ol class="qs">
+    <li class="q" data-id="9.3"><div><p class="q-text"><span class="qn">9.3</span>Use Gram–Schmidt on (1, 1, 0) and (1, 0, 1) to get an orthonormal basis for their span.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Keep the first. Subtract its projection from the second: (1, 0, 1) − ½(1, 1, 0) = (½, −½, 1).</p><p>Normalise: (1, 1, 0)/√2 and (1, −1, 2)/√6.</p></div></details></div></li>
+    <li class="q" data-id="9.4"><div><p class="q-text"><span class="qn">9.4</span>Project (1, 2, 3) onto the span from 9.3. Check that what's left over is perpendicular to it.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Projection: (7/3, 2/3, 5/3). Leftover: (−4/3, 4/3, 4/3), which dots to 0 with both basis vectors.</p></div></details></div></li>
+    <li class="q" data-id="9.5"><div><p class="q-text"><span class="qn">9.5</span>Find the best-fit line through (0, 1), (1, 3) and (2, 4).</p>
+      <details><summary>Show answer</summary><div class="ans"><p>AᵀA = <span class="mat" data-m="3 3;3 5"></span> and Aᵀ<b class="v">b</b> = (8, 11). Solving gives c₁ = 1.5 and c₀ = 7/6.</p><p>y = 7/6 + 1.5x.</p></div></details></div></li>
+    <li class="q" data-id="9.6"><div><p class="q-text"><span class="qn">9.6</span>Show that Q = (1/√2)<span class="mat" data-m="1 -1;1 1"></span> is orthogonal (QᵀQ = I). What's Q⁻¹?</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Multiplying gives I. So Q⁻¹ = Qᵀ, which is the best perk of orthogonal matrices: inverting them is free.</p></div></details></div></li>
+  </ol></div>
+
+  <div class="level"><div class="level-h"><span class="badge c">Stretch</span><h4>Flex those brain muscles</h4><span class="note">optional, but fun</span></div>
+  <ol class="qs">
+    <li class="q" data-id="9.7"><div><p class="q-text"><span class="qn">9.7</span>Prove that non-zero, mutually perpendicular vectors are always linearly independent.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>Take c₁<b class="v">v₁</b> + … + cₖ<b class="v">vₖ</b> = <b class="v">0</b> and dot both sides with <b class="v">vᵢ</b>. Every other term vanishes, leaving cᵢ‖<b class="v">vᵢ</b>‖² = 0, so cᵢ = 0.</p></div></details></div></li>
+    <li class="q" data-id="9.8"><div><p class="q-text"><span class="qn">9.8</span>Explain why the normal equations come from asking the error <b class="v">b</b> − A<b class="v">x</b> to be perpendicular to every column of A.</p>
+      <details><summary>Show answer</summary><div class="ans"><p>The closest point is where the error is perpendicular to the column space. That means each column dotted with the error is 0, which stacked up is Aᵀ(<b class="v">b</b> − A<b class="v">x</b>) = <b class="v">0</b>. Rearrange and you get AᵀA<b class="v">x</b> = Aᵀ<b class="v">b</b>.</p></div></details></div></li>
+  </ol></div>
+</section>
+
+<footer class="finish">
+  <span class="scribble">You made it to the end!</span>
+  <h2>That's the whole first course</h2>
+  <p>Come back to any chapter whose bar isn't full yet. When it all feels easy, redo the stretch questions without peeking.</p>
+  <button class="reset" id="reset" type="button">Clear my ticks</button>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  // Render matrices from data-m="a b; c d"
+  document.querySelectorAll('.mat').forEach(function(el){
+    var rows = el.dataset.m.split(';').map(function(r){return r.trim().split(/\s+/)});
+    var split = +el.dataset.split || 0;
+    var g = document.createElement('span');
+    g.className = 'mat-g';
+    g.style.gridTemplateColumns = 'repeat(' + rows[0].length + ',auto)';
+    rows.forEach(function(r){ r.forEach(function(v,i){
+      var c = document.createElement('span');
+      c.textContent = v.replace(/^-/, '−');
+      if (split && i === split) c.className = 'sep';
+      g.appendChild(c);
+    });});
+    el.appendChild(g);
+    el.setAttribute('role','img');
+    el.setAttribute('aria-label','matrix with rows ' + rows.map(function(r){return r.join(', ')}).join('; '));
+  });
+
+  // Progress checkboxes
+  var KEY = 'la-workbook-done';
+  var done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) { done = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(done)); } catch(e) {} }
+
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  qs.forEach(function(q){
+    var id = q.dataset.id;
+    var wrap = document.createElement('span');
+    wrap.className = 'chk';
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.id = 'q-' + id.replace('.', '-');
+    box.setAttribute('aria-label', 'Mark question ' + id + ' as done');
+    box.checked = !!done[id];
+    wrap.appendChild(box);
+    wrap.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-check"/></svg>');
+    q.insertBefore(wrap, q.firstChild);
+    q.classList.toggle('is-done', box.checked);
+    box.addEventListener('change', function(){
+      if (box.checked) done[id] = 1; else delete done[id];
+      q.classList.toggle('is-done', box.checked);
+      save(); update();
+    });
+  });
+
+  function update(){
+    var total = qs.length, n = 0, per = {};
+    qs.forEach(function(q){
+      var ch = q.dataset.id.split('.')[0];
+      per[ch] = per[ch] || [0,0];
+      per[ch][1]++;
+      if (done[q.dataset.id]) { per[ch][0]++; n++; }
+    });
+    document.getElementById('bar-all').style.width = (total ? n/total*100 : 0) + '%';
+    document.getElementById('pct-all').textContent = n + ' of ' + total + ' done';
+    document.querySelectorAll('.pct[data-for]').forEach(function(el){
+      var p = per[el.dataset.for] || [0,0];
+      el.textContent = p[0] + '/' + p[1];
+    });
+  }
+  update();
+
+  document.getElementById('reset').addEventListener('click', function(e){
+    var b = e.currentTarget;
+    if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Tap again to clear all ticks'; return; }
+    done = {}; save();
+    qs.forEach(function(q){ q.querySelector('input').checked = false; q.classList.remove('is-done'); });
+    b.dataset.confirm = ''; b.textContent = 'Clear my ticks';
+    update();
+  });
+})();
+</script>
+
+</body>
+</html>
